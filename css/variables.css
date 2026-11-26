@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Dizayn Tizimi O'zgaruvchilari (Design Tokens)
+   Falsafa: Apple minimalizmi va zamonaviy estetik kosmetika butigi uyg'unligi
+   Hujjat: dizayn-context.md
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  /* Ranglar palitrasi (Color System) */
+  --bg-primary: #FFFFFF;         /* 80% Asosiy fon */
+  --bg-secondary: #FAF8F6;       /* Sutrang iliq fon */
+  --bg-card: #F4EFEA;            /* 15% Mayin qaymoq-pushti / Mahsulot kartochkasi orqa foni */
+  --bg-card-hover: #EFE9E2;
+  --bg-accent-soft: #F7F3F2;
+
+  --text-primary: #1D1D1F;       /* Chuqur ko'mir-kulrang */
+  --text-secondary: #6E6E73;     /* O'rtacha kulrang (kategoriya, hajm, yordamchi izoh) */
+  --text-muted: #8E8E93;         /* Och kulrang */
+  --text-inverse: #FFFFFF;
+
+  --accent-color: #B76E79;       /* 5% Urg'u: Terakota / Dusky Rose */
+  --accent-hover: #9E5B65;
+  --accent-dark: #3E2723;        /* To'q shokolad */
+  --accent-dark-hover: #2B1B18;
+
+  --border-color: #E5E5EA;       /* 1px ingichka ajratuvchi chiziq */
+  --border-light: #F0EDE8;
+  --border-focus: #1D1D1F;
+
+  /* Holatlar (States) */
+  --color-success: #34C759;
+  --color-error: #FF3B30;
+  --color-warning: #FF9500;
+
+  /* Tipografika (Typography) */
+  --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Shrift o'lchamlari */
+  --font-hero: clamp(2rem, 4vw + 1rem, 3.5rem);        /* 32px mobil - 56px desktop */
+  --font-section: clamp(1.5rem, 2.5vw + 0.5rem, 2rem); /* 24px mobil - 32px desktop */
+  --font-h3: 1.25rem;                                  /* 20px */
+  --font-product-title: 1rem;                          /* 16px */
+  --font-body: 0.9375rem;                              /* 15px */
+  --font-body-large: 1rem;                             /* 16px */
+  --font-small: 0.8125rem;                             /* 13px */
+  --font-badge: 0.75rem;                               /* 12px */
+
+  /* Bo'shliqlar (Spacing) */
+  --spacing-xs: 0.25rem;   /* 4px */
+  --spacing-sm: 0.5rem;    /* 8px */
+  --spacing-md: 1rem;      /* 16px */
+  --spacing-lg: 1.5rem;    /* 24px */
+  --spacing-xl: 2rem;      /* 32px */
+  --spacing-2xl: 3rem;     /* 48px */
+  --spacing-3xl: 5rem;     /* 80px */
+
+  /* O'lchamlar va Konteyner */
+  --header-height: 72px;
+  --container-max-width: 1240px;
+  --container-padding: 1.5rem;
+  --drawer-width: 420px;
+
+  /* Burchak radiusi (Border Radius) */
+  --radius-sm: 6px;
+  --radius-md: 12px;       /* Standart kartochka burchagi */
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Soyalar (Yumshoq, sezilarsiz soyalar) */
+  --shadow-subtle: 0 2px 10px rgba(0, 0, 0, 0.03);
+  --shadow-card: 0 4px 20px rgba(29, 29, 31, 0.04);
+  --shadow-drawer: -10px 0 30px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 20px 40px rgba(0, 0, 0, 0.12);
+
+  /* Animatsiya va o'tishlar */
+  --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  --transition-normal: 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  --transition-card-hover: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Qatlamlar (Z-Index) */
+  --z-header: 100;
+  --z-search-overlay: 150;
+  --z-backdrop: 200;
+  --z-drawer: 210;
+  --z-modal: 220;
+  --z-toast: 300;
+}

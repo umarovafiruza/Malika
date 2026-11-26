@@ -1,0 +1,718 @@
+/* ==========================================================================
+   Moslashuvchanlik Tizimi (Comprehensive Responsive Engine)
+   Qurilmalar: Katta monitorlar, Noutbuklar, Planshetlar, Smartfonlar (iOS & Android)
+   Hujjat: dizayn-context.md
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Umumiy sensorli (Touch) va mobil optimizatsiyalar
+   -------------------------------------------------------------------------- */
+@media (hover: none) and (pointer: coarse) {
+  /* Sensorli ekranlarda hover o'rniga teginish qulayligi */
+  .quick-add-btn {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+  
+  /* 300ms bosish kechikishini olib tashlash */
+  a, button, input, select, textarea {
+    touch-action: manipulation;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. Katta monitorlar va Ish stollari (min-width: 1200px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1200px) {
+  .products-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-lg);
+  }
+
+  .container {
+    padding-left: var(--spacing-xl);
+    padding-right: var(--spacing-xl);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Standart Noutbuklar va Katta Planshetlar (1024px – 1199px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1199px) and (min-width: 1024px) {
+  :root {
+    --container-padding: 1.5rem;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md);
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md);
+  }
+
+  .hero-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: var(--spacing-xl);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. O'rta Planshetlar va Kichik Ekranlar (768px – 1023px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  :root {
+    --container-padding: 1.25rem;
+    --spacing-3xl: 3.5rem;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-md);
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+  }
+
+  .footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: var(--spacing-xl);
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-xl);
+    text-align: center;
+  }
+
+  .hero-content {
+    max-width: 650px;
+    margin: 0 auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-visual {
+    max-width: 460px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .product-layout {
+    gap: 2.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Telefonlar va Ixcham Qurilmalar (max-width: 767px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  :root {
+    --header-height: 62px;
+    --drawer-width: 100%;
+    --container-padding: 1rem;
+    --font-hero: 1.875rem;     /* 30px */
+    --font-section: 1.5rem;     /* 24px */
+  }
+
+  /* iOS Safari avto-zoom xatosini oldini olish (font-size kamida 16px bo'lishi shart) */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  /* 4.1. Header & Mobil Navigatsiya */
+  .main-nav {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full);
+    color: var(--text-primary);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+  }
+
+  .mobile-menu-btn:active {
+    background-color: var(--bg-card);
+  }
+
+  /* Hamburger animatsiyasi (3 ta chiziq 'X' ga aylanadi) */
+  .hamburger-icon {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 20px;
+    height: 15px;
+    position: relative;
+  }
+
+  .hamburger-icon span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background-color: var(--text-primary);
+    border-radius: 2px;
+    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    transform-origin: center;
+  }
+
+  .mobile-menu-btn.active .hamburger-icon span:nth-child(1) {
+    transform: translateY(6.5px) rotate(45deg);
+  }
+
+  .mobile-menu-btn.active .hamburger-icon span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .mobile-menu-btn.active .hamburger-icon span:nth-child(3) {
+    transform: translateY(-6.5px) rotate(-45deg);
+  }
+
+  /* Mobil Menyu Qatlami (Slide Down & Blur) */
+  .mobile-nav-menu {
+    display: block;
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1.25rem 1rem 1.75rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transform: translateY(-110%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, visibility 0.35s;
+    z-index: 99;
+    max-height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+  }
+
+  .mobile-nav-menu.active {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    padding: 0.85rem 0.5rem;
+    border-radius: var(--radius-sm);
+    border-bottom: 1px solid var(--border-light);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .mobile-nav-link:last-child {
+    border-bottom: none;
+  }
+
+  .mobile-nav-link:active {
+    background-color: var(--bg-card);
+    color: var(--accent-dark);
+  }
+
+  /* Mobil menyu orqa fon qorayishi */
+  .mobile-backdrop {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: 100vw;
+    height: calc(100vh - var(--header-height));
+    background-color: rgba(29, 29, 31, 0.3);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-normal), visibility var(--transition-normal);
+    z-index: 98;
+  }
+
+  .mobile-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* 4.2. Hero Bo'limi */
+  .hero-section {
+    padding: 2rem 0 1.75rem;
+  }
+
+  .hero-title {
+    font-size: var(--font-hero);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-description {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.75rem;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .hero-image-card {
+    aspect-ratio: 4/4.5;
+    border-radius: var(--radius-md);
+  }
+
+  /* 4.3. Kategoriyalar Bloki */
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .category-card {
+    padding: 1.25rem 0.75rem;
+    border-radius: var(--radius-md);
+  }
+
+  .category-icon-wrap {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 0.6rem;
+  }
+
+  .category-card-title {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .category-card-count {
+    font-size: 0.75rem;
+    display: none; /* Mobilda joy tejash maqsadida */
+  }
+
+  /* 4.4. Mahsulot Kartochkalari (2 ustunli ideal to'r) */
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .product-card-image-wrap {
+    border-radius: 10px;
+    margin-bottom: 0.6rem;
+  }
+
+  .product-badge {
+    top: 6px;
+    left: 6px;
+    font-size: 10px;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .quick-add-btn {
+    opacity: 1 !important;
+    transform: none !important;
+    width: 36px;
+    height: 36px;
+    bottom: 8px;
+    right: 8px;
+  }
+
+  .product-card-meta {
+    font-size: 0.75rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .product-card-title {
+    font-size: 0.875rem;
+    height: 2.5em;
+    line-height: 1.3;
+    margin-bottom: 0.4rem;
+  }
+
+  .product-card-price {
+    font-size: 0.9375rem;
+  }
+
+  .btn-card-action {
+    display: none; /* Rasm ustidagi dumaloq tugma ishlatiladi */
+  }
+
+  /* 4.5. Katalog Sahifasi (Swipeable Filter Chips) */
+  .catalog-controls {
+    margin: 1.5rem 0 1.25rem;
+    gap: 1rem;
+  }
+
+  .filter-pills-wrap {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.5rem;
+    margin-left: -1rem;
+    margin-right: -1rem;
+    padding: 0 1rem 4px;
+  }
+
+  .filter-pills-wrap::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    min-height: 38px;
+  }
+
+  .catalog-toolbar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.75rem;
+  }
+
+  .catalog-count-label {
+    font-size: 0.8125rem;
+  }
+
+  .catalog-sort-wrap {
+    gap: 0.4rem;
+  }
+
+  .sort-select {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  /* 4.6. Mahsulot Ichki Sahifasi (`product.html`) */
+  .product-detail-section {
+    padding: 1.5rem 0 5rem;
+  }
+
+  .breadcrumbs {
+    font-size: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .product-layout {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .product-gallery {
+    position: static;
+  }
+
+  .main-image-wrap {
+    aspect-ratio: 4/5;
+    border-radius: var(--radius-md);
+    margin-bottom: 0.75rem;
+  }
+
+  .thumbnails-row {
+    gap: 0.5rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .thumbnails-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .thumb-item {
+    width: 60px;
+    height: 75px;
+    border-radius: 6px;
+  }
+
+  .product-page-title {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .product-meta-row {
+    font-size: 0.8125rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .product-page-price {
+    font-size: 1.375rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .product-actions-bar {
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .page-qty-controller {
+    min-height: 44px;
+  }
+
+  .page-qty-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Mobil uchun suzuvchi (Sticky) Savatchaga qo'shish paneli */
+  .mobile-sticky-action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-color);
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    z-index: 90;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.05);
+    transform: translateY(100%);
+    transition: transform var(--transition-normal);
+  }
+
+  .mobile-sticky-action-bar.show {
+    transform: translateY(0);
+  }
+
+  .sticky-bar-price {
+    font-weight: 700;
+    font-size: 1.0625rem;
+    color: var(--text-primary);
+  }
+
+  .sticky-bar-title {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: block;
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 4.7. Slide-Over Savatcha (100% Mobile Friendly) */
+  .cart-drawer {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .drawer-header {
+    padding: 1rem 1.25rem;
+  }
+
+  .drawer-body {
+    padding: 1rem 1.25rem;
+  }
+
+  .cart-item-image {
+    width: 68px;
+    height: 85px;
+  }
+
+  .cart-item-title {
+    font-size: 0.875rem;
+  }
+
+  .drawer-footer {
+    padding: 1rem 1.25rem max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+  }
+
+  /* 4.8. Checkout Modal (Bottom-Sheet uslubida) */
+  .checkout-modal {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: translateY(100%);
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 90vh;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .checkout-modal.active {
+    transform: translateY(0);
+  }
+
+  .modal-header {
+    padding: 1.1rem 1.25rem;
+    position: sticky;
+    top: 0;
+    background-color: var(--bg-primary);
+    z-index: 2;
+  }
+
+  .modal-body {
+    padding: 1.25rem 1.25rem max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+  }
+
+  /* 4.9. Ishonch va Footer Bo'limlari */
+  .trust-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+  }
+
+  .trust-item {
+    gap: var(--spacing-md);
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-xl);
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  /* 4.10. Qidiruv Overlay */
+  .search-overlay {
+    padding: 1rem 0;
+  }
+
+  .search-input {
+    font-size: 0.9375rem;
+    padding: 0.75rem 2.8rem 0.75rem 2.8rem;
+  }
+
+  /* 4.11. Admin Panel Mobil */
+  .admin-nav-bar {
+    padding: 0 1rem;
+  }
+
+  .admin-nav-wrap {
+    flex-direction: column;
+    height: auto;
+    padding: 0.75rem 0;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .admin-nav-wrap > div {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem !important;
+  }
+
+  .admin-tabs {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .admin-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-nav-item {
+    white-space: nowrap;
+    padding: 0.75rem 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .admin-form-modal {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: translateY(100%);
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 92vh;
+  }
+
+  .admin-form-modal.active {
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. O'ta Kichik Mobil Ekranlar (max-width: 380px — iPhone SE, Galaxy A0)
+   -------------------------------------------------------------------------- */
+@media (max-width: 380px) {
+  :root {
+    --container-padding: 0.75rem;
+  }
+
+  .brand-logo {
+    font-size: 1.35rem;
+  }
+
+  .products-grid {
+    gap: 8px;
+  }
+
+  .product-card-title {
+    font-size: 0.8125rem;
+  }
+
+  .product-card-price {
+    font-size: 0.875rem;
+  }
+
+  .quick-add-btn {
+    width: 32px;
+    height: 32px;
+    bottom: 6px;
+    right: 6px;
+  }
+
+  .hero-pill {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.75rem;
+  }
+
+  .btn {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+  }
+}

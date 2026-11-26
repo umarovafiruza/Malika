@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahsulot Tafsilotlari — Velure Go'zallik Butigi</title>
+
+  <!-- Uslublar -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    /* Mahsulot ichki sahifasi maxsus uslublari */
+    .product-detail-section {
+      padding: 3rem 0 5rem;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumbs a:hover {
+      color: var(--text-primary);
+    }
+
+    .breadcrumb-sep {
+      color: var(--text-muted);
+    }
+
+    .product-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    /* Galereya */
+    .product-gallery {
+      position: sticky;
+      top: calc(var(--header-height) + 2rem);
+    }
+
+    .main-image-wrap {
+      aspect-ratio: 4/5;
+      background-color: var(--bg-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .main-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-card-hover);
+    }
+
+    .thumbnails-row {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .thumb-item {
+      width: 72px;
+      height: 90px;
+      aspect-ratio: 4/5;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: all var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .thumb-item.active, .thumb-item:hover {
+      opacity: 1;
+      border-color: var(--accent-dark);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Mahsulot ma'lumotlari */
+    .product-info-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-skin-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background-color: var(--bg-card);
+      color: var(--accent-dark);
+      font-size: var(--font-small);
+      font-weight: 500;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      margin-bottom: 1rem;
+    }
+
+    .product-page-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .product-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .product-page-price {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+    }
+
+    .product-actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .page-qty-controller {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 0.25rem;
+      min-height: 48px;
+    }
+
+    .page-qty-btn {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      border-radius: var(--radius-full);
+      color: var(--text-primary);
+    }
+
+    .page-qty-btn:hover {
+      background-color: var(--bg-card);
+    }
+
+    .page-qty-number {
+      min-width: 36px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    /* Accordion (Ochilib-yopiladigan ma'lumotlar) */
+    .accordion-item {
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .accordion-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 0;
+      text-align: left;
+      font-family: var(--font-serif);
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .accordion-icon {
+      transition: transform var(--transition-fast);
+      color: var(--text-secondary);
+    }
+
+    .accordion-item.active .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height var(--transition-normal);
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .accordion-item.active .accordion-content {
+      max-height: 350px;
+      padding-bottom: 1.25rem;
+    }
+
+    /* O'xshash mahsulotlar */
+    .related-products-section {
+      padding: 4rem 0 2rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    @media (max-width: 900px) {
+      .product-layout {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+      .product-gallery {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Menyuni ochish">
+        <span class="hamburger-icon">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+      <a href="index.html" class="brand-logo">
+        Velure<span class="brand-logo-mark">.</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">Bosh sahifa</a>
+        <a href="catalog.html" class="nav-link">Katalog</a>
+        <a href="index.html#about" class="nav-link">Biz haqimizda</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="searchToggleBtn" aria-label="Qidiruv">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" data-action="open-cart" aria-label="Savatcha">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge hidden">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobil Navigatsiya menyusi -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+      <div class="mobile-nav-links">
+        <a href="index.html" class="mobile-nav-link">Bosh sahifa</a>
+        <a href="catalog.html" class="mobile-nav-link">Katalog</a>
+        <a href="index.html#about" class="mobile-nav-link">Biz haqimizda</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Qidiruv Overlay -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="container">
+      <div class="search-input-wrap">
+        <svg class="search-icon-fixed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Mahsulot nomi bo'yicha qidiring...">
+        <button class="search-close-btn icon-btn" id="searchCloseBtn" aria-label="Yopish">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="searchResultsContainer"></div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container product-detail-section" id="productContainer">
+      <!-- JavaScript orqali to'ldiriladi -->
+    </div>
+
+    <!-- O'xshash Mahsulotlar -->
+    <section class="container related-products-section" id="relatedSection" style="display: none;">
+      <div class="section-header">
+        <span class="section-subtitle">Tavsiya etamiz</span>
+        <h2 class="section-title">Sizga yoqishi mumkin bo'lgan mahsulotlar</h2>
+      </div>
+      <div class="products-grid" id="relatedProductsGrid"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-logo">
+            Velure<span class="brand-logo-mark">.</span>
+          </a>
+          <p>
+            Zamonaviy ayollar uchun yaratilgan minimalist go'zallik butigi. Tabiiylik, nafislik va soflik sizning hamrohingiz bo'lsin.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer-heading">Katalog</h4>
+          <div class="footer-links">
+            <a href="catalog.html?category=skincare" class="footer-link">Yuz parvarishi</a>
+            <a href="catalog.html?category=makeup" class="footer-link">Makiyaj</a>
+            <a href="catalog.html?category=haircare" class="footer-link">Soch parvarishi</a>
+            <a href="catalog.html?category=fragrance" class="footer-link">Atirlar</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="footer-heading">Ma'lumot</h4>
+          <div class="footer-links">
+            <a href="index.html#about" class="footer-link">Biz haqimizda</a>
+            <a href="admin.html" class="footer-link">Admin boshqaruvi</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="footer-heading">Aloqa</h4>
+          <div class="footer-links">
+            <span class="footer-link">Toshkent shahri, O'zbekiston</span>
+            <span class="footer-link">+998 (90) 123-45-67</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Velure Butik. Barcha huquqlar himoyalangan.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Savatcha -->
+  <div class="backdrop-overlay" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Savatchangiz</h3>
+      <button class="drawer-close-btn" id="cartCloseBtn" aria-label="Yopish">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="cartItemsList"></div>
+    <div class="drawer-footer">
+      <div class="drawer-total-row">
+        <span class="drawer-total-label">Jami to'lov:</span>
+        <span class="drawer-total-value" id="cartDrawerTotal">0 so'm</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="cartCheckoutBtn" onclick="CheckoutModal.open()">
+        Buyurtma berish
+      </button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div class="backdrop-overlay" id="checkoutBackdrop"></div>
+  <div class="checkout-modal" id="checkoutModal">
+    <div class="modal-header">
+      <h3 class="modal-title">Buyurtmani rasmiylashtirish</h3>
+      <button class="modal-close-btn" id="checkoutCloseBtn" aria-label="Yopish">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="checkout-summary-box">
+        <div class="summary-left">
+          <span class="summary-title">Tanlangan mahsulotlar</span>
+          <span class="summary-count" id="checkoutSummaryCount">0 ta mahsulot</span>
+        </div>
+        <div class="summary-right" id="checkoutSummaryTotal">0 so'm</div>
+      </div>
+      <form id="checkoutForm">
+        <div class="form-group">
+          <label for="customerName" class="form-label">Ismingiz *</label>
+          <input type="text" id="customerName" class="form-input" placeholder="Ismingizni kiriting" required>
+        </div>
+        <div class="form-group">
+          <label for="customerPhone" class="form-label">Telefon raqamingiz *</label>
+          <input type="tel" id="customerPhone" class="form-input" placeholder="+998 90 123 45 67" required>
+        </div>
+        <div class="form-group">
+          <label for="customerAddress" class="form-label">Yetkazib berish manzili *</label>
+          <input type="text" id="customerAddress" class="form-input" placeholder="Shahar, tuman, ko'cha..." required>
+        </div>
+        <div class="form-group">
+          <label for="customerNote" class="form-label">Qo'shimcha izoh (ixtiyoriy)</label>
+          <textarea id="customerNote" class="form-textarea" rows="2" placeholder="Mo'ljal yoki vaqt bo'yicha..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Buyurtmani tasdiqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobil uchun pastki suzuvchi Savatchaga qo'shish paneli -->
+  <div class="mobile-sticky-action-bar" id="mobileStickyActionBar">
+    <div>
+      <span class="sticky-bar-title" id="stickyBarTitle">Mahsulot</span>
+      <span class="sticky-bar-price" id="stickyBarPrice">0 so'm</span>
+    </div>
+    <button type="button" class="btn btn-primary" style="min-height: 42px; padding: 0.5rem 1.25rem; font-size: 0.875rem;" onclick="addCurrentProductToCart()">
+      Savatchaga
+    </button>
+  </div>
+
+  <!-- Skriptlar -->
+  <script src="js/data.js"></script>
+  <script src="js/telegram.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    let currentQuantity = 1;
+    let currentProduct = null;
+
+    function renderProductDetails() {
+      const container = document.getElementById('productContainer');
+      const urlParams = new URLSearchParams(window.location.search);
+      const productId = urlParams.get('id');
+
+      if (!productId || !window.DB) {
+        showError("Mahsulot topilmadi.");
+        return;
+      }
+
+      currentProduct = window.DB.getProductById(productId);
+      if (!currentProduct) {
+        showError("Bunday mahsulot mavjud emas.");
+        return;
+      }
+
+      document.title = `${currentProduct.name} — Velure Butik`;
+
+      // Mobil suzuvchi panel ma'lumotlarini to'ldirish
+      const stickyTitle = document.getElementById('stickyBarTitle');
+      const stickyPrice = document.getElementById('stickyBarPrice');
+      if (stickyTitle) stickyTitle.textContent = currentProduct.name;
+      if (stickyPrice) stickyPrice.textContent = window.DB.formatPrice(currentProduct.price);
+
+      const galleryImages = (currentProduct.gallery && currentProduct.gallery.length > 0) 
+        ? currentProduct.gallery 
+        : [currentProduct.image];
+
+      container.innerHTML = `
+        <div class="breadcrumbs">
+          <a href="index.html">Bosh sahifa</a>
+          <span class="breadcrumb-sep">/</span>
+          <a href="catalog.html">Katalog</a>
+          <span class="breadcrumb-sep">/</span>
+          <a href="catalog.html?category=${currentProduct.category}">${currentProduct.categoryName}</a>
+          <span class="breadcrumb-sep">/</span>
+          <span>${currentProduct.name}</span>
+        </div>
+
+        <div class="product-layout">
+          <!-- Chap tomon: Galereya -->
+          <div class="product-gallery">
+            <div class="main-image-wrap">
+              <img id="mainProductImg" src="${galleryImages[0]}" alt="${currentProduct.name}">
+            </div>
+            ${galleryImages.length > 1 ? `
+              <div class="thumbnails-row">
+                ${galleryImages.map((img, idx) => `
+                  <div class="thumb-item ${idx === 0 ? 'active' : ''}" onclick="switchImage('${img}', this)">
+                    <img src="${img}" alt="${currentProduct.name}">
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- O'ng tomon: Ma'lumotlar -->
+          <div class="product-info-wrap">
+            ${currentProduct.skinType ? `
+              <span class="product-skin-badge">${currentProduct.skinType}</span>
+            ` : ''}
+
+            <h1 class="product-page-title">${currentProduct.name}</h1>
+
+            <div class="product-meta-row">
+              <span>Toifa: <strong>${currentProduct.categoryName}</strong></span>
+              ${currentProduct.size ? `<span>•</span><span>Hajmi: <strong>${currentProduct.size}</strong></span>` : ''}
+              <span>•</span>
+              <span style="color: #34C759; font-weight: 500;">✓ Mavjud</span>
+            </div>
+
+            <div class="product-page-price">
+              ${window.DB.formatPrice(currentProduct.price)}
+            </div>
+
+            <div class="product-actions-bar">
+              <div class="page-qty-controller">
+                <button type="button" class="page-qty-btn" onclick="updatePageQty(-1)">−</button>
+                <span class="page-qty-number" id="pageQtyDisplay">1</span>
+                <button type="button" class="page-qty-btn" onclick="updatePageQty(1)">+</button>
+              </div>
+
+              <button type="button" class="btn btn-primary" style="flex-grow: 1;" onclick="addCurrentProductToCart()">
+                Savatchaga qo'shish
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Akkordeonlar -->
+            <div class="accordion-wrap">
+              <div class="accordion-item active">
+                <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
+                  <span>Tavsif va Ta'siri</span>
+                  <svg class="accordion-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+                <div class="accordion-content">
+                  <p>${currentProduct.description || "Ushbu mahsulot terining tabiiy salomatligi va go'zalligini tiklash uchun maxsus ishlab chiqilgan."}</p>
+                </div>
+              </div>
+
+              ${currentProduct.ingredients ? `
+                <div class="accordion-item">
+                  <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>Tarkibi (Ingredients)</span>
+                    <svg class="accordion-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <div class="accordion-content">
+                    <p>${currentProduct.ingredients}</p>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${currentProduct.howToUse ? `
+                <div class="accordion-item">
+                  <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>Qo'llash usuli</span>
+                    <svg class="accordion-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <div class="accordion-content">
+                    <p>${currentProduct.howToUse}</p>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // O'xshash mahsulotlarni yuklash
+      renderRelatedProducts(currentProduct);
+    }
+
+    function switchImage(imgSrc, element) {
+      const mainImg = document.getElementById('mainProductImg');
+      if (mainImg) {
+        mainImg.src = imgSrc;
+      }
+      document.querySelectorAll('.thumb-item').forEach(el => el.classList.remove('active'));
+      if (element) element.classList.add('active');
+    }
+
+    function updatePageQty(delta) {
+      currentQuantity = Math.max(1, currentQuantity + delta);
+      const qtyDisplay = document.getElementById('pageQtyDisplay');
+      if (qtyDisplay) qtyDisplay.textContent = currentQuantity;
+    }
+
+    function addCurrentProductToCart() {
+      if (currentProduct && window.Cart) {
+        window.Cart.addItem(currentProduct, currentQuantity);
+      }
+    }
+
+    function toggleAccordion(btn) {
+      const item = btn.closest('.accordion-item');
+      item.classList.toggle('active');
+    }
+
+    function renderRelatedProducts(product) {
+      const section = document.getElementById('relatedSection');
+      const grid = document.getElementById('relatedProductsGrid');
+      if (!section || !grid || !window.DB) return;
+
+      const all = window.DB.getProducts();
+      // O'sha toifadagi boshqa mahsulotlar
+      const related = all.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
+
+      if (related.length > 0) {
+        grid.innerHTML = related.map(p => renderProductCard(p)).join('');
+        section.style.display = 'block';
+      }
+    }
+
+    function showError(msg) {
+      const container = document.getElementById('productContainer');
+      if (container) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 5rem 1rem;">
+            <h2 style="font-family: var(--font-serif); font-size: 2rem; margin-bottom: 1rem;">${msg}</h2>
+            <a href="catalog.html" class="btn btn-primary">Katalogga qaytish</a>
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProductDetails();
+
+      // Mobil qurilmalarda suzuvchi panelni boshqarish
+      const stickyBar = document.getElementById('mobileStickyActionBar');
+      window.addEventListener('scroll', () => {
+        if (window.innerWidth <= 767 && stickyBar) {
+          if (window.scrollY > 400) {
+            stickyBar.classList.add('show');
+          } else {
+            stickyBar.classList.remove('show');
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

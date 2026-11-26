@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog — Velure Go'zallik Butigi</title>
+  <meta name="description" content="Eng sara va original kosmetika vositalari katalogi: Yuz, Makiyaj, Soch va Atirlar.">
+
+  <!-- Uslublar -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    /* Katalog sahifasi maxsus uslublari */
+    .catalog-header-section {
+      padding: 3rem 0 2rem;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-light);
+      text-align: center;
+    }
+
+    .catalog-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin: 2.5rem 0 2rem;
+    }
+
+    .filter-pills-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 0.55rem 1.25rem;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-pill:hover {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent-dark);
+      color: var(--text-inverse);
+      border-color: var(--accent-dark);
+    }
+
+    .catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .catalog-count-label {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+    }
+
+    .catalog-count-label strong {
+      color: var(--text-primary);
+    }
+
+    .catalog-sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sort-select {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .catalog-empty-wrap {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-secondary);
+      grid-column: 1 / -1;
+    }
+
+    .catalog-empty-wrap h3 {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Menyuni ochish">
+        <span class="hamburger-icon">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+      <a href="index.html" class="brand-logo">
+        Velure<span class="brand-logo-mark">.</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">Bosh sahifa</a>
+        <a href="catalog.html" class="nav-link active">Katalog</a>
+        <a href="index.html#about" class="nav-link">Biz haqimizda</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="searchToggleBtn" aria-label="Qidiruv">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" data-action="open-cart" aria-label="Savatcha">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge hidden">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobil Navigatsiya menyusi -->
+    <div class="mobile-nav-menu" id="mobileNavMenu">
+      <div class="mobile-nav-links">
+        <a href="index.html" class="mobile-nav-link">Bosh sahifa</a>
+        <a href="catalog.html" class="mobile-nav-link">Barcha mahsulotlar</a>
+        <a href="catalog.html?category=skincare" class="mobile-nav-link">Yuz parvarishi</a>
+        <a href="catalog.html?category=makeup" class="mobile-nav-link">Makiyaj</a>
+        <a href="catalog.html?category=haircare" class="mobile-nav-link">Soch parvarishi</a>
+        <a href="catalog.html?category=fragrance" class="mobile-nav-link">Atirlar</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Jonli Qidiruv Overlay -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="container">
+      <div class="search-input-wrap">
+        <svg class="search-icon-fixed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Mahsulot nomi bo'yicha qidiring...">
+        <button class="search-close-btn icon-btn" id="searchCloseBtn" aria-label="Yopish">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="searchResultsContainer"></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Katalog sarlavhasi -->
+    <section class="catalog-header-section">
+      <div class="container">
+        <span class="section-subtitle">To'liq to'plam</span>
+        <h1 class="section-title" id="catalogTitle">Barcha mahsulotlar</h1>
+      </div>
+    </section>
+
+    <!-- Katalog filtrlari va mahsulotlar to'ri -->
+    <section class="container" style="padding-bottom: 5rem;">
+      <div class="catalog-controls">
+        <!-- Kategoriya tugmalari -->
+        <div class="filter-pills-wrap" id="filterPillsContainer">
+          <button class="filter-pill active" data-category="all">Barchasi</button>
+          <button class="filter-pill" data-category="skincare">Yuz parvarishi</button>
+          <button class="filter-pill" data-category="makeup">Makiyaj</button>
+          <button class="filter-pill" data-category="haircare">Soch parvarishi</button>
+          <button class="filter-pill" data-category="fragrance">Atirlar</button>
+        </div>
+
+        <!-- Toolbar: Natijalar soni va Saralash -->
+        <div class="catalog-toolbar">
+          <span class="catalog-count-label" id="catalogProductCount">
+            Jami: <strong>0 ta</strong> mahsulot
+          </span>
+
+          <div class="catalog-sort-wrap">
+            <label for="catalogSortSelect" style="font-size: 0.875rem; color: var(--text-secondary);">Saralash:</label>
+            <select id="catalogSortSelect" class="sort-select">
+              <option value="default">Tavsiya etilganlar</option>
+              <option value="price-asc">Arzondan qimmatga</option>
+              <option value="price-desc">Qimmatdan arzonga</option>
+              <option value="name-asc">Nom bo'yicha (A-Z)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mahsulotlar to'ri -->
+      <div class="products-grid" id="catalogGrid">
+        <!-- JavaScript orqali to'ldiriladi -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-logo">
+            Velure<span class="brand-logo-mark">.</span>
+          </a>
+          <p>
+            Zamonaviy ayollar uchun yaratilgan minimalist go'zallik butigi. Tabiiylik, nafislik va soflik sizning hamrohingiz bo'lsin.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer-heading">Katalog</h4>
+          <div class="footer-links">
+            <a href="catalog.html?category=skincare" class="footer-link">Yuz parvarishi</a>
+            <a href="catalog.html?category=makeup" class="footer-link">Makiyaj</a>
+            <a href="catalog.html?category=haircare" class="footer-link">Soch parvarishi</a>
+            <a href="catalog.html?category=fragrance" class="footer-link">Atirlar</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="footer-heading">Ma'lumot</h4>
+          <div class="footer-links">
+            <a href="index.html#about" class="footer-link">Biz haqimizda</a>
+            <a href="admin.html" class="footer-link">Admin boshqaruvi</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="footer-heading">Aloqa</h4>
+          <div class="footer-links">
+            <span class="footer-link">Toshkent shahri, O'zbekiston</span>
+            <span class="footer-link">+998 (90) 123-45-67</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Velure Butik. Barcha huquqlar himoyalangan.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Savatcha -->
+  <div class="backdrop-overlay" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Savatcha">
+    <div class="drawer-header">
+      <h3 class="drawer-title">Savatchangiz</h3>
+      <button class="drawer-close-btn" id="cartCloseBtn" aria-label="Yopish">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="cartItemsList"></div>
+    <div class="drawer-footer">
+      <div class="drawer-total-row">
+        <span class="drawer-total-label">Jami to'lov:</span>
+        <span class="drawer-total-value" id="cartDrawerTotal">0 so'm</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="cartCheckoutBtn" onclick="CheckoutModal.open()">
+        Buyurtma berish
+      </button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div class="backdrop-overlay" id="checkoutBackdrop"></div>
+  <div class="checkout-modal" id="checkoutModal">
+    <div class="modal-header">
+      <h3 class="modal-title">Buyurtmani rasmiylashtirish</h3>
+      <button class="modal-close-btn" id="checkoutCloseBtn" aria-label="Yopish">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="checkout-summary-box">
+        <div class="summary-left">
+          <span class="summary-title">Tanlangan mahsulotlar</span>
+          <span class="summary-count" id="checkoutSummaryCount">0 ta mahsulot</span>
+        </div>
+        <div class="summary-right" id="checkoutSummaryTotal">0 so'm</div>
+      </div>
+      <form id="checkoutForm">
+        <div class="form-group">
+          <label for="customerName" class="form-label">Ismingiz *</label>
+          <input type="text" id="customerName" class="form-input" placeholder="Ismingizni kiriting" required>
+        </div>
+        <div class="form-group">
+          <label for="customerPhone" class="form-label">Telefon raqamingiz *</label>
+          <input type="tel" id="customerPhone" class="form-input" placeholder="+998 90 123 45 67" required>
+        </div>
+        <div class="form-group">
+          <label for="customerAddress" class="form-label">Yetkazib berish manzili *</label>
+          <input type="text" id="customerAddress" class="form-input" placeholder="Shahar, tuman, ko'cha..." required>
+        </div>
+        <div class="form-group">
+          <label for="customerNote" class="form-label">Qo'shimcha izoh (ixtiyoriy)</label>
+          <textarea id="customerNote" class="form-textarea" rows="2" placeholder="Mo'ljal yoki vaqt bo'yicha..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Buyurtmani tasdiqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Skriptlar -->
+  <script src="js/data.js"></script>
+  <script src="js/telegram.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    // Katalog Sahifasi Mantiqi
+    let currentCategory = 'all';
+    let currentSort = 'default';
+
+    const categoryTitles = {
+      'all': 'Barcha mahsulotlar',
+      'skincare': 'Yuz parvarishi to\'plami',
+      'makeup': 'Makiyaj vositalari',
+      'haircare': 'Soch parvarishi vositalari',
+      'fragrance': 'Nafis atirlar'
+    };
+
+    function initCatalog() {
+      // URL parametrlarini tekshirish (?category=skincare)
+      const urlParams = new URLSearchParams(window.location.search);
+      const categoryFromUrl = urlParams.get('category');
+      if (categoryFromUrl && ['skincare', 'makeup', 'haircare', 'fragrance'].includes(categoryFromUrl)) {
+        currentCategory = categoryFromUrl;
+      }
+
+      // Filter tugmalarini belgilash
+      updatePillsUI();
+      renderCatalog();
+
+      // Filter tugmalari hodisasi
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCategory = btn.dataset.category;
+          updatePillsUI();
+          renderCatalog();
+
+          // URL ni yangilab borish
+          const newUrl = currentCategory === 'all' 
+            ? window.location.pathname 
+            : `${window.location.pathname}?category=${currentCategory}`;
+          window.history.pushState({}, '', newUrl);
+        });
+      });
+
+      // Saralash hodisasi
+      const sortSelect = document.getElementById('catalogSortSelect');
+      sortSelect?.addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        renderCatalog();
+      });
+    }
+
+    function updatePillsUI() {
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.dataset.category === currentCategory) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      const titleEl = document.getElementById('catalogTitle');
+      if (titleEl) {
+        titleEl.textContent = categoryTitles[currentCategory] || 'Mahsulotlar';
+      }
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      const countEl = document.getElementById('catalogProductCount');
+      if (!grid || !window.DB) return;
+
+      let products = window.DB.getProducts();
+
+      // Kategoriya bo'yicha filter
+      if (currentCategory !== 'all') {
+        products = products.filter(p => p.category === currentCategory);
+      }
+
+      // Saralash
+      if (currentSort === 'price-asc') {
+        products.sort((a, b) => a.price - b.price);
+      } else if (currentSort === 'price-desc') {
+        products.sort((a, b) => b.price - a.price);
+      } else if (currentSort === 'name-asc') {
+        products.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      if (countEl) {
+        countEl.innerHTML = `Jami: <strong>${products.length} ta</strong> mahsulot`;
+      }
+
+      if (products.length === 0) {
+        grid.innerHTML = `
+          <div class="catalog-empty-wrap">
+            <h3>Ushbu toifada hozircha mahsulotlar yo'q</h3>
+            <p>Iltimos, boshqa toifalarni ko'rib chiqing.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = products.map(p => renderProductCard(p)).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', initCatalog);
+  </script>
+</body>
+</html>

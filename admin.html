@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Boshqaruv Paneli — Velure Butik</title>
+
+  <!-- Uslublar -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    /* Admin Maxsus Uslublari */
+    body {
+      background-color: var(--bg-secondary);
+    }
+
+    .admin-auth-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1.5rem;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-primary);
+      padding: 2.5rem 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .admin-nav-bar {
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 1.5rem;
+    }
+
+    .admin-nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .admin-nav-item {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 1.25rem 0.25rem;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .admin-nav-item:hover, .admin-nav-item.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent-dark);
+    }
+
+    .admin-tab-content {
+      display: none;
+      padding: 2.5rem 0;
+    }
+
+    .admin-tab-content.active {
+      display: block;
+    }
+
+    /* Jadvallar */
+    .admin-card {
+      background: var(--bg-primary);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-subtle);
+      overflow: hidden;
+    }
+
+    .admin-card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .admin-table th {
+      background-color: var(--bg-secondary);
+      padding: 0.85rem 1.25rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .admin-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.875rem;
+      vertical-align: middle;
+    }
+
+    .admin-prod-thumb {
+      width: 48px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: var(--bg-card);
+    }
+
+    .btn-table-action {
+      color: var(--text-secondary);
+      padding: 0.35rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-table-action:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-card);
+    }
+
+    .admin-status-select {
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .status-new {
+      background-color: #E8F0FE;
+      color: #1A73E8;
+    }
+
+    .status-confirmed {
+      background-color: #FEF7E0;
+      color: #B06000;
+    }
+
+    .status-delivered {
+      background-color: #E6F4EA;
+      color: #137333;
+    }
+
+    .status-cancelled {
+      background-color: #FCE8E6;
+      color: #C5221F;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-primary {
+      background-color: var(--bg-card);
+      color: var(--accent-dark);
+    }
+
+    .badge-light {
+      background-color: var(--bg-secondary);
+      color: var(--text-secondary);
+    }
+
+    /* Mahsulot Modal */
+    .admin-form-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      width: 95%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-modal);
+      z-index: var(--z-modal);
+      opacity: 0;
+      visibility: hidden;
+      transition: all var(--transition-normal);
+    }
+
+    .admin-form-modal.active {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Rasm yuklash maydoni uslublari */
+    .image-upload-wrapper {
+      margin-bottom: 1.25rem;
+    }
+
+    .image-source-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .source-tab-btn {
+      padding: 0.45rem 0.95rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .source-tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    .source-tab-btn.active {
+      background: var(--accent-dark);
+      color: var(--text-inverse);
+      border-color: var(--accent-dark);
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      background-color: var(--bg-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent-dark);
+      background-color: var(--bg-card);
+    }
+
+    .drop-zone-icon {
+      margin-bottom: 0.5rem;
+      color: var(--accent-dark);
+      opacity: 0.8;
+    }
+
+    .drop-zone-text {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .drop-zone-hint {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .image-preview-container {
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.85rem;
+      padding: 0.75rem;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .image-preview-container.active {
+      display: flex;
+    }
+
+    .image-preview-img {
+      width: 60px;
+      height: 75px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .image-preview-info {
+      flex-grow: 1;
+    }
+
+    .image-preview-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .image-preview-size {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .image-preview-remove {
+      background: none;
+      border: none;
+      color: var(--color-error);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      transition: background-color var(--transition-fast);
+    }
+
+    .image-preview-remove:hover {
+      background-color: rgba(255, 59, 48, 0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Parol bilan kirish oynasi -->
+  <div class="admin-auth-overlay" id="adminAuthOverlay">
+    <div class="auth-card">
+      <h2 style="font-family: var(--font-serif); font-size: 1.75rem; margin-bottom: 0.5rem;">Admin Panel</h2>
+      <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 2rem;">
+        Do'kon boshqaruviga kirish uchun parolni kiriting.
+      </p>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <input type="password" id="adminPasswordInput" class="form-input" placeholder="Parol (standart: admin123)" required autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Kirish</button>
+      </form>
+      <div style="margin-top: 1.5rem;">
+        <a href="index.html" style="font-size: 0.8125rem; color: var(--text-secondary);">← Asosiy saytga qaytish</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Asosiy Interfeysi -->
+  <div id="adminMainDashboard" style="display: none;">
+    <!-- Tepa qism -->
+    <header class="admin-nav-bar">
+      <div class="container admin-nav-wrap">
+        <div style="display: flex; align-items: center; gap: 2rem;">
+          <a href="index.html" class="brand-logo" style="font-size: 1.3rem;">
+            Velure<span class="brand-logo-mark">.</span> <span style="font-size: 0.8rem; font-family: var(--font-sans); color: var(--text-secondary); font-weight: normal; margin-left: 0.5rem;">Boshqaruv</span>
+          </a>
+
+          <nav class="admin-tabs">
+            <button class="admin-nav-item active" data-tab="orders">
+              Buyurtmalar (<span id="adminOrdersCount">0</span>)
+            </button>
+            <button class="admin-nav-item" data-tab="products">
+              Mahsulotlar (<span id="adminProductsCount">0</span>)
+            </button>
+            <button class="admin-nav-item" data-tab="settings">
+              Telegram & Sozlamalar
+            </button>
+          </nav>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <a href="index.html" target="_blank" class="btn btn-outline" style="min-height: 38px; font-size: 0.8125rem; padding: 0.4rem 1rem;">
+            Do'konni ochish ↗
+          </a>
+          <button onclick="AdminApp.logout()" class="btn btn-outline" style="min-height: 38px; font-size: 0.8125rem; padding: 0.4rem 1rem;">
+            Chiqish
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. BUYURTMALAR RO'YXATI -->
+      <section class="admin-tab-content active" id="tab-orders">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h3 style="font-family: var(--font-serif); font-size: 1.25rem;">Tushgan Buyurtmalar Jurnali</h3>
+              <p style="font-size: 0.8125rem; color: var(--text-secondary);">Mijozlar tomonidan rasmiylashtirilgan buyurtmalar</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>№ ID</th>
+                  <th>Mijoz</th>
+                  <th>Telefon & Manzil</th>
+                  <th>Mahsulotlar</th>
+                  <th>Jami</th>
+                  <th>Holati</th>
+                  <th>Amal</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <!-- JS orqali to'ldiriladi -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MAHSULOTLAR CRUD -->
+      <section class="admin-tab-content" id="tab-products">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h3 style="font-family: var(--font-serif); font-size: 1.25rem;">Mahsulotlar Katalogi</h3>
+              <p style="font-size: 0.8125rem; color: var(--text-secondary);">Yangi mahsulot qo'shish, narx va ma'lumotlarni tahrirlash</p>
+            </div>
+            <button class="btn btn-primary" onclick="AdminApp.openProductModal()" style="min-height: 40px; font-size: 0.875rem;">
+              + Yangi mahsulot
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Rasm</th>
+                  <th>Nomi va Toifasi</th>
+                  <th>Narxi</th>
+                  <th>Yorliq</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <!-- JS orqali to'ldiriladi -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TELEGRAM & SOZLAMALAR -->
+      <section class="admin-tab-content" id="tab-settings">
+        <div class="admin-card" style="max-width: 650px; margin: 0 auto;">
+          <div class="admin-card-header">
+            <h3 style="font-family: var(--font-serif); font-size: 1.25rem;">Telegram Bot Integratsiyasi</h3>
+          </div>
+          <div style="padding: 1.5rem;">
+            <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+              Saytda xaridor buyurtma berganda, avtomatik ravishda sizning Telegramingizga to'liq tafsilotlar borishi uchun bot token va chat id raqamingizni kiriting.
+            </p>
+
+            <form id="telegramSettingsForm">
+              <div class="form-group">
+                <label class="form-label" for="settingTelegramToken">Bot Token (@BotFather bergan token)</label>
+                <input type="text" id="settingTelegramToken" class="form-input" placeholder="Masalan: 1234567890:AAHfj..." autocomplete="off">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="settingTelegramChatId">Admin Chat ID (yoki guruh ID)</label>
+                <input type="text" id="settingTelegramChatId" class="form-input" placeholder="Masalan: 987654321" autocomplete="off">
+                <span class="form-hint">Chat ID ni bilish uchun @userinfobot yoki @getmyid_bot ga start bosing.</span>
+              </div>
+
+              <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex-grow: 1;">
+                  Sozlamalarni saqlash
+                </button>
+                <button type="button" class="btn btn-outline" onclick="AdminApp.sendTestTelegramMessage()">
+                  Test xabar yuborish
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mahsulot Qo'shish / Tahrirlash Modali -->
+  <div class="backdrop-overlay" id="productModalBackdrop" onclick="AdminApp.closeProductModal()"></div>
+  <div class="admin-form-modal" id="productFormModal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="productModalTitle">Mahsulot qo'shish</h3>
+      <button class="modal-close-btn" onclick="AdminApp.closeProductModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="productAdminForm">
+        <input type="hidden" id="editProductId">
+
+        <div class="form-group">
+          <label class="form-label">Mahsulot nomi *</label>
+          <input type="text" id="prodName" class="form-input" placeholder="Masalan: Hydra Glow Zardobi" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Toifasi *</label>
+            <select id="prodCategory" class="form-input" required>
+              <option value="skincare">Yuz parvarishi</option>
+              <option value="makeup">Makiyaj</option>
+              <option value="haircare">Soch parvarishi</option>
+              <option value="fragrance">Atirlar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Narxi (so'mda) *</label>
+            <input type="text" id="prodPrice" class="form-input" placeholder="Masalan: 185.000" inputmode="numeric" autocomplete="off" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Hajmi (ml / g)</label>
+            <input type="text" id="prodSize" class="form-input" placeholder="Masalan: 30 ml">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Teri turi</label>
+            <input type="text" id="prodSkinType" class="form-input" placeholder="Masalan: Quruq va sezgir teri">
+          </div>
+        </div>
+
+        <!-- Rasm yuklash (Qurilmadan fayl yoki URL) -->
+        <div class="form-group image-upload-wrapper">
+          <label class="form-label">Mahsulot rasmi *</label>
+          
+          <div class="image-source-tabs">
+            <button type="button" class="source-tab-btn active" id="tabUploadDevice" onclick="AdminApp.triggerDeviceUpload()">
+              📁 Qurilmadan yuklash
+            </button>
+            <button type="button" class="source-tab-btn" id="tabUploadUrl" onclick="AdminApp.switchImageSource('url')">
+              🔗 Internet havolasi (URL)
+            </button>
+          </div>
+
+          <!-- 1. Qurilmadan fayl yuklash maydoni -->
+          <div id="sourceFileBox">
+            <div class="drop-zone" id="dropZone" style="cursor: pointer;">
+              <input type="file" id="prodFileInput" accept="image/png, image/jpeg, image/jpg, image/webp" style="display: none;">
+              <div class="drop-zone-icon">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <p class="drop-zone-text">Rasmni tanlang yoki bu yerga sudrab tashlang</p>
+              <span class="drop-zone-hint">PNG, JPG, WebP (kompyuter yoki telefondan)</span>
+              <div style="margin-top: 0.6rem;">
+                <span class="btn btn-outline" style="min-height: 34px; padding: 0.35rem 1rem; font-size: 0.8125rem; pointer-events: none; display: inline-flex;">
+                  Faylni tanlash
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. URL orqali kiritish maydoni -->
+          <div id="sourceUrlBox" style="display: none;">
+            <input type="url" id="prodImageUrlInput" class="form-input" placeholder="https://images.unsplash.com/...">
+          </div>
+
+          <!-- Yashirin qiymat (Base64 yoki URL shu yerga tushadi) -->
+          <input type="hidden" id="prodImage" required>
+
+          <!-- Rasm oldindan ko'rish (Preview) -->
+          <div class="image-preview-container" id="imagePreviewContainer">
+            <img src="" alt="Ko'rinish" class="image-preview-img" id="imagePreviewElement">
+            <div class="image-preview-info">
+              <div class="image-preview-title" id="imagePreviewName">Rasm biriktirildi</div>
+              <div class="image-preview-size" id="imagePreviewSize">Tayyor</div>
+            </div>
+            <button type="button" class="image-preview-remove" onclick="AdminApp.clearSelectedImage()">
+              ✕ O'chirish
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Maxsus yorliq (Badge)</label>
+            <input type="text" id="prodBadge" class="form-input" placeholder="Masalan: Best Seller, Yangi">
+          </div>
+          <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.8rem;">
+            <input type="checkbox" id="prodIsBestSeller" style="width: 18px; height: 18px;">
+            <label for="prodIsBestSeller" style="font-size: 0.875rem; font-weight: 500;">Bosh sahifada (Best Sellers) ko'rsatilsin</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mahsulot tavsifi</label>
+          <textarea id="prodDescription" class="form-textarea" rows="3" placeholder="Mahsulotning afzalliklari va ta'siri haqida..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tarkibi (Ingredients)</label>
+          <textarea id="prodIngredients" class="form-textarea" rows="2" placeholder="Asosiy faol moddalar..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Qo'llash usuli</label>
+          <textarea id="prodHowToUse" class="form-textarea" rows="2" placeholder="Qanday tartibda surtish kerak..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+          Saqlash
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Skriptlar -->
+  <script src="js/data.js"></script>
+  <script src="js/telegram.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
