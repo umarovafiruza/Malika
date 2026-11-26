@@ -383,4 +383,66 @@ document.addEventListener('DOMContentLoaded', () => {
   if (checkoutBackdrop) {
     checkoutBackdrop.addEventListener('click', () => CheckoutModal.close());
   }
+
+  // 5. Scroll Reveal animatsiyalari va dinamik elementlarni kuzatish
+  const revealSelector = [
+    '.section-header',
+    '.category-card',
+    '.product-card',
+    '.trust-item',
+    '.catalog-controls',
+    '.footer-grid > div'
+  ].join(', ');
+
+  let revealObserver = null;
+  if ('IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.08,
+      rootMargin: '0px 0px -24px 0px'
+    });
+  }
+
+  function observeRevealElements(root = document) {
+    const targets = root.querySelectorAll(revealSelector);
+    targets.forEach((el, idx) => {
+      if (el.hasAttribute('data-reveal')) return;
+      el.setAttribute('data-reveal', '');
+      const stagger = (idx % 4) * 70;
+      el.style.setProperty('--reveal-delay', `${stagger}ms`);
+
+      if (revealObserver) {
+        revealObserver.observe(el);
+      } else {
+        el.classList.add('is-visible');
+      }
+    });
+  }
+
+  window.observeRevealElements = observeRevealElements;
+  observeRevealElements();
+
+  // Dinamik yuklanadigan mahsulotlar to'ri uchun MutationObserver
+  ['bestSellersGrid', 'catalogGrid', 'relatedProductsGrid'].forEach(gridId => {
+    const gridEl = document.getElementById(gridId);
+    if (gridEl && 'MutationObserver' in window) {
+      const mo = new MutationObserver(() => observeRevealElements(gridEl));
+      mo.observe(gridEl, { childList: true });
+    }
+  });
+
+  // 6. Savatcha yangilanganda badge pop animatsiyasi
+  window.addEventListener('cart:updated', () => {
+    document.querySelectorAll('.cart-badge').forEach(badge => {
+      badge.classList.remove('pop');
+      void badge.offsetWidth; // qayta ishga tushirish uchun reflow
+      badge.classList.add('pop');
+    });
+  });
 });
