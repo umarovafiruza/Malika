@@ -8,7 +8,6 @@
   <!-- Uslublar -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
 
   <style>
     /* Admin Maxsus Uslublari */
@@ -94,6 +93,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .admin-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .admin-settings-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
     }
 
     .table-responsive {
@@ -352,6 +365,7 @@
       background-color: rgba(255, 59, 48, 0.1);
     }
   </style>
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 
@@ -380,7 +394,7 @@
     <!-- Tepa qism -->
     <header class="admin-nav-bar">
       <div class="container admin-nav-wrap">
-        <div style="display: flex; align-items: center; gap: 2rem;">
+        <div class="admin-nav-left">
           <a href="index.html" class="brand-logo" style="font-size: 1.3rem;">
             Velure<span class="brand-logo-mark">.</span> <span style="font-size: 0.8rem; font-family: var(--font-sans); color: var(--text-secondary); font-weight: normal; margin-left: 0.5rem;">Boshqaruv</span>
           </a>
@@ -494,7 +508,7 @@
                 <span class="form-hint">Chat ID ni bilish uchun @userinfobot yoki @getmyid_bot ga start bosing.</span>
               </div>
 
-              <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+              <div class="admin-settings-actions">
                 <button type="submit" class="btn btn-primary" style="flex-grow: 1;">
                   Sozlamalarni saqlash
                 </button>

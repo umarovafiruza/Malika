@@ -260,6 +260,8 @@ const AdminApp = {
     }
 
     modal.classList.add('active');
+    document.getElementById('productModalBackdrop')?.classList.add('active');
+    document.body.style.overflow = 'hidden';
   },
 
   /* --------------------------------------------------------------------------
@@ -445,7 +447,10 @@ const AdminApp = {
 
   closeProductModal() {
     const modal = document.getElementById('productFormModal');
+    const backdrop = document.getElementById('productModalBackdrop');
     if (modal) modal.classList.remove('active');
+    if (backdrop) backdrop.classList.remove('active');
+    document.body.style.overflow = '';
   },
 
   saveProductFromForm(e) {

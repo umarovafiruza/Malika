@@ -378,9 +378,9 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     gap: 0.5rem;
-    margin-left: -1rem;
-    margin-right: -1rem;
-    padding: 0 1rem 4px;
+    margin-left: calc(var(--container-padding) * -1);
+    margin-right: calc(var(--container-padding) * -1);
+    padding: 0 var(--container-padding) 4px;
   }
 
   .filter-pills-wrap::-webkit-scrollbar {
@@ -417,7 +417,8 @@
 
   /* 4.6. Mahsulot Ichki Sahifasi (`product.html`) */
   .product-detail-section {
-    padding: 1.5rem 0 5rem;
+    padding-top: 1.5rem;
+    padding-bottom: 5rem;
   }
 
   .breadcrumbs {
@@ -638,6 +639,24 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem !important;
+  }
+
+  .admin-nav-left {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.5rem !important;
+  }
+
+  .admin-card-header {
+    padding: 1rem;
+  }
+
+  .admin-settings-actions {
+    flex-direction: column;
+  }
+
+  .admin-settings-actions .btn {
+    width: 100%;
   }
 
   .admin-tabs {
