@@ -4,7 +4,7 @@
  * Hujjat: project-context.md, V1Plan.md
  */
 
-const ADMIN_PASSWORD_HASH = 'admin123'; // V1 oddiy kirish paroli
+const ADMIN_PASSWORD_HASH = '7773333333'; // V1 oddiy kirish paroli
 
 const AdminApp = {
   activeTab: 'orders', // 'orders' | 'products' | 'settings'
