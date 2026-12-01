@@ -267,9 +267,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const openMobileMenu = () => {
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
       mobileNavMenu.classList.add('active');
       mobileMenuToggle.classList.add('active');
       mobileBackdrop.classList.add('active');
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = `${scrollbarWidth}px`;
+      }
       document.body.style.overflow = 'hidden';
     };
 
@@ -278,6 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
       mobileMenuToggle.classList.remove('active');
       mobileBackdrop.classList.remove('active');
       document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
     };
 
     mobileMenuToggle.addEventListener('click', (e) => {
